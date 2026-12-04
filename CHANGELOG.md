@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.1
+
+- Le mode plan est posé par défaut à l'installation ; `-SansModePlan` pour ne pas y toucher.
+
 ## 1.1.0
 
 - Moins de questions : un seul accord pour tout le plan de modifications, puis tout

@@ -13,7 +13,7 @@
   5. Inscrit le serveur MCP « odoo » dans Claude Code (portée utilisateur, .claude.json).
   6. Pose les permissions : outils du connecteur sans question (l'accord sur une modification
      se donne une fois, sur le plan présenté dans la conversation), fichier de configuration
-     illisible par Claude.
+     illisible par Claude, et Claude Code démarre en mode plan (sauf -SansModePlan).
   7. Teste la connexion à Odoo.
   Relançable : ne refait que ce qui manque.
   Un fichier entreprise.json à côté de ce script (adresse, base, et au besoin modifications,
@@ -35,9 +35,12 @@
   utiliser quand Claude pilote l'installation : il ne voit jamais la clé.
 .PARAMETER LectureSeule
   Nouvelle configuration sans droit de modification.
+.PARAMETER SansModePlan
+  Ne pas régler le mode de démarrage de Claude Code. Par défaut, l'installation le met en
+  mode plan : Claude propose son plan, l'utilisateur le valide, puis tout s'enchaîne sans
+  autre question.
 .PARAMETER ModePlan
-  Claude Code démarre en mode plan sur ce poste : il propose son plan, l'utilisateur le
-  valide, puis tout s'enchaîne sans autre question.
+  Sans effet (c'est le comportement par défaut) : accepté pour les commandes de la 1.1.0.
 .PARAMETER SansMcp
   Ne pas toucher à l'enregistrement MCP ni aux permissions de Claude Code.
 .PARAMETER Racine
@@ -58,6 +61,7 @@ param(
     [switch]$SaisirCle,
     [switch]$LectureSeule,
     [switch]$ModePlan,
+    [switch]$SansModePlan,
     [switch]$SansMcp,
     [string]$Racine
 )
@@ -335,7 +339,7 @@ if ($node -and -not ($SansMcp -and -not $Racine)) {
     $outil = Join-Path $Source 'outils\reglages.js'
     $argsR = @($outil, '--fichier', $Reglages)
     if ($Verifier) { $argsR += '--verifier' }
-    if ($ModePlan) { $argsR += '--mode-plan' }
+    if (-not $SansModePlan) { $argsR += '--mode-plan' }
     $sortie = (& $node @argsR) -join ' ; '
     switch ($LASTEXITCODE) {
         0 { Note 'permissions' 'ok' "$sortie ($Reglages)" }
