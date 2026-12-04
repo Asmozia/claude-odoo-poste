@@ -11,7 +11,7 @@ description: >-
   Odoo, même sans le mot « Odoo » (« où en est l'OF 1234 », « combien de pièces hier sur la
   presse 3 », « d'où vient le lot X », « ouvre une alerte qualité »).
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Odoo pour la production et la qualité
@@ -85,15 +85,20 @@ toi), par quatre opérations de `odoo_preparer_modification` :
 Déroulé, toujours le même :
 
 1. Retrouver la ou les fiches (`odoo_rechercher`) et vérifier que ce sont les bonnes.
-2. `odoo_preparer_modification` : rien n'est écrit, l'outil renvoie ce qui va changer.
-3. **Le montrer** en clair (nom de la fiche, libellé du champ, ancienne et nouvelle valeur,
-   ou l'action et le statut actuel) et demander : « Je l'applique ? ».
-4. Seulement après un oui explicite dans la conversation : `odoo_appliquer_modification`,
-   en répétant l'opération, le modèle, le nombre de fiches, et une phrase claire de ce qui
-   va être fait (c'est ce que l'utilisateur lit quand Claude Code lui demande d'autoriser).
-   La demande de départ ne vaut pas accord, un silence non plus. Plusieurs modifications
-   différentes : un résumé et un oui pour chacune.
-5. Confirmer avec ce que l'outil a relu, et le lien de la fiche.
+2. `odoo_preparer_modification` pour **chaque** modification de la demande : rien n'est
+   écrit, l'outil renvoie ce qui va changer.
+3. **Montrer le plan complet**, en clair, en une seule liste (nom de la fiche, libellé du
+   champ, ancienne et nouvelle valeur, ou l'action et le statut actuel), et demander **une
+   seule fois** : « J'applique ? ». En mode plan, ce plan est celui que tu soumets à
+   validation : recherches et préparations se font pendant le plan, sa validation vaut accord.
+4. Après le oui : `odoo_appliquer_modification` pour chaque modification du plan, à la
+   suite, **sans redemander** (opération, modèle, nombre de fiches et une phrase claire à
+   chaque appel). Jeton expiré : repréparer et appliquer si le résumé est le même. Au
+   premier refus ou à la première erreur : s'arrêter, dire ce qui est fait et ce qui ne
+   l'est pas.
+   L'accord ne couvre que ce qui a été montré : toute modification en plus ou différente
+   repasse par un plan. La demande de départ ne vaut pas accord, un silence non plus.
+5. Confirmer avec ce que l'outil a relu, et le lien des fiches.
 
 **Actions** : la méthode est le nom technique du bouton. `references/modeles.md` donne
 les plus courantes ; pour les autres, `odoo_boutons` liste les boutons de la fiche avec

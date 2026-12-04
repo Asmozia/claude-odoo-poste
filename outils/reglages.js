@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 // Pose dans les réglages Claude Code de l'utilisateur les permissions du connecteur Odoo :
-//   lecture autorisée sans question, application d'une modification toujours demandée,
-//   lecture du fichier de configuration (clé API) refusée.
-// Usage : node reglages.js --fichier <settings.json> [--verifier]
+//   outils du connecteur autorisés sans question (l'accord sur une modification se donne une
+//   fois, dans la conversation, sur le plan présenté), lecture du fichier de configuration
+//   (clé API) refusée. Avec --mode-plan : Claude Code démarre en mode plan.
+// Usage : node reglages.js --fichier <settings.json> [--verifier] [--mode-plan]
 // Idempotent. Sauvegarde le fichier une fois avant la première modification.
 // Code de sortie : 0 conforme (ou appliqué), 2 à faire (--verifier), 1 erreur.
 
@@ -11,19 +12,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REGLES = {
-  allow: ['connexion', 'modeles', 'champs', 'boutons', 'rechercher', 'lire', 'regrouper', 'preparer_modification']
+  allow: ['connexion', 'modeles', 'champs', 'boutons', 'rechercher', 'lire', 'regrouper', 'preparer_modification', 'appliquer_modification']
     .map((o) => `mcp__odoo__odoo_${o}`),
-  ask: ['mcp__odoo__odoo_appliquer_modification'],
   deny: ['Read(~/.config/claude-odoo/**)'],
 };
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || !args.includes('--fichier')) {
-  console.log('Usage : node reglages.js --fichier <settings.json> [--verifier]');
+  console.log('Usage : node reglages.js --fichier <settings.json> [--verifier] [--mode-plan]');
   process.exit(args.includes('--help') ? 0 : 1);
 }
 const fichier = args[args.indexOf('--fichier') + 1];
 const verifier = args.includes('--verifier');
+const modePlan = args.includes('--mode-plan');
 
 let reglages = {};
 if (fs.existsSync(fichier)) {
@@ -41,17 +42,19 @@ for (const [liste, regles] of Object.entries(REGLES)) {
   const actuelles = Array.isArray(perms[liste]) ? perms[liste] : [];
   for (const r of regles) if (!actuelles.includes(r)) manquantes.push([liste, r]);
 }
-// Une règle « allow » sur l'application d'une modification annulerait la demande d'accord.
-const allowActuel = Array.isArray(perms.allow) ? perms.allow : [];
-const tropLarges = allowActuel.filter((r) => r === 'mcp__odoo' || r === 'mcp__odoo__*' || r === REGLES.ask[0]);
+// La version 1.0.0 posait une règle « ask » sur l'application : elle redemandait à chaque fois.
+const askActuel = Array.isArray(perms.ask) ? perms.ask : [];
+const perimees = askActuel.filter((r) => r === 'mcp__odoo' || r.startsWith('mcp__odoo__'));
+const planAFaire = modePlan && perms.defaultMode !== 'plan';
 
-if (!manquantes.length && !tropLarges.length) {
+if (!manquantes.length && !perimees.length && !planAFaire) {
   console.log('conforme');
   process.exit(0);
 }
 if (verifier) {
   for (const [l, r] of manquantes) console.log(`manque ${l} : ${r}`);
-  for (const r of tropLarges) console.log(`à retirer de allow : ${r}`);
+  for (const r of perimees) console.log(`à retirer de ask : ${r}`);
+  if (planAFaire) console.log('mode plan par défaut à poser');
   process.exit(2);
 }
 
@@ -65,7 +68,11 @@ for (const [l, r] of manquantes) {
   if (!Array.isArray(perms[l])) perms[l] = [];
   perms[l].push(r);
 }
-if (tropLarges.length) perms.allow = perms.allow.filter((r) => !tropLarges.includes(r));
+if (perimees.length) {
+  perms.ask = askActuel.filter((r) => !perimees.includes(r));
+  if (!perms.ask.length) delete perms.ask;
+}
+if (planAFaire) perms.defaultMode = 'plan';
 reglages.permissions = perms;
 fs.writeFileSync(fichier, JSON.stringify(reglages, null, 2) + '\n', 'utf8');
-console.log(`appliqué : ${manquantes.length} règle(s) ajoutée(s)` + (tropLarges.length ? `, ${tropLarges.length} retirée(s)` : ''));
+console.log(`appliqué : ${manquantes.length} règle(s) ajoutée(s)` + (perimees.length ? `, ${perimees.length} retirée(s)` : '') + (planAFaire ? ', mode plan par défaut' : ''));
