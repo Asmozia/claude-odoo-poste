@@ -11,7 +11,7 @@ description: >-
   Odoo, même sans le mot « Odoo » (« où en est l'OF 1234 », « combien de pièces hier sur la
   presse 3 », « d'où vient le lot X », « ouvre une alerte qualité »).
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Odoo pour la production et la qualité

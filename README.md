@@ -12,7 +12,7 @@ qualité ». Première cible : la production et la qualité.
 | Connecteur `odoo` | Serveur MCP local : 9 outils pour chercher, lire, totaliser, et écrire en deux temps (créer, modifier, action, supprimer) | `%USERPROFILE%\.claude-odoo\connecteur` |
 | Skill `odoo-production-qualite` | La méthode : vocabulaire atelier, modèles et champs, recettes (avancement, traçabilité, contrôles, arrêts), règle de confirmation | `%USERPROFILE%\.claude\skills` |
 | Configuration du poste | Adresse, base, identifiant, clé API, droits de modification | `%USERPROFILE%\.config\claude-odoo\config.json` |
-| Permissions Claude Code | Outils du connecteur sans question, fichier de clé illisible | `%USERPROFILE%\.claude\settings.json` |
+| Permissions Claude Code | Outils du connecteur sans question, fichier de clé illisible, démarrage en mode plan | `%USERPROFILE%\.claude\settings.json` |
 
 ## Installer un poste
 
@@ -73,8 +73,8 @@ Dans `%USERPROFILE%\.config\claude-odoo\config.json`, puis redémarrer Claude Co
 - **Écrire** tout ce que ce compte a le droit de faire : créer, modifier, lancer une action
   (les boutons d'Odoo : confirmer, clôturer, annuler...), supprimer, lignes comprises. Toujours en deux
   temps : Claude prépare, montre le plan de ce qui va changer, attend un oui, puis applique
-  tout le plan sans autre question. Avec `setup.ps1 -ModePlan`, Claude Code démarre en mode
-  plan : même déroulé, la validation du plan vaut accord.
+  tout le plan sans autre question. L'installation fait démarrer Claude Code en mode plan :
+  la validation du plan vaut accord (`setup.ps1 -SansModePlan` pour ne pas y toucher).
 - Refusé par le connecteur, quels que soient les droits : écrire un statut à la main (il
   passe par l'action), les champs en lecture seule, les modèles de sécurité et techniques
   (utilisateurs, groupes, règles, paramètres), toute méthode qui n'est pas un bouton, plus

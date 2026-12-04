@@ -3,7 +3,8 @@
 // Pose dans les réglages Claude Code de l'utilisateur les permissions du connecteur Odoo :
 //   outils du connecteur autorisés sans question (l'accord sur une modification se donne une
 //   fois, dans la conversation, sur le plan présenté), lecture du fichier de configuration
-//   (clé API) refusée. Avec --mode-plan : Claude Code démarre en mode plan.
+//   (clé API) refusée. Avec --mode-plan (ce que fait setup.ps1 par défaut) : Claude Code
+//   démarre en mode plan.
 // Usage : node reglages.js --fichier <settings.json> [--verifier] [--mode-plan]
 // Idempotent. Sauvegarde le fichier une fois avant la première modification.
 // Code de sortie : 0 conforme (ou appliqué), 2 à faire (--verifier), 1 erreur.
