@@ -8,7 +8,7 @@ const readline = require('node:readline');
 const { ClientOdoo, lireConfig, cheminConfig } = require('./odoo.js');
 const { creerOutils } = require('./outils.js');
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const PROTOCOLES = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 function demarrer() {

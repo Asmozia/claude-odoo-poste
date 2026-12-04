@@ -9,7 +9,7 @@ const { ErreurOdoo } = require('./odoo.js');
 const LIMITE_DEFAUT = 40;
 const LIMITE_MAX = 200;
 const LOT_MAX = 200;                // enregistrements modifiables en une fois
-const DUREE_JETON_MS = 10 * 60 * 1000;
+const DUREE_JETON_MS = 30 * 60 * 1000;
 const TAILLE_MAX = 60000;           // caractères renvoyés à Claude
 
 // Sécurité et technique d'Odoo : jamais modifiables par ce connecteur, même pour un administrateur.
@@ -363,7 +363,7 @@ function creerOutils(client) {
       name: 'odoo_preparer_modification',
       title: 'Odoo : préparer une modification',
       description:
-        "Première étape, obligatoire, de toute écriture dans Odoo. N'ÉCRIT RIEN : contrôle la demande et renvoie ce qui va changer, avec un jeton valable 10 minutes. Quatre opérations : « creer » (valeurs), « modifier » (ids + valeurs ; une étape stage_id se change ainsi), « action » (ids + methode : le bouton d'Odoo, par exemple action_confirm, button_mark_done, action_cancel ; c'est ainsi qu'un statut change ; méthode inconnue = odoo_boutons), « supprimer » (ids ; préférer archiver avec modifier { active: false } quand le modèle a un champ active). Présenter ensuite à l'utilisateur ce qui va changer, en clair, et attendre son accord explicite (« oui », « vas-y ») avant d'appeler odoo_appliquer_modification. Sa demande de départ ne vaut pas accord : il doit voir le résumé. Les droits sont ceux de son compte Odoo.",
+        "Première étape, obligatoire, de toute écriture dans Odoo. N'ÉCRIT RIEN : contrôle la demande et renvoie ce qui va changer, avec un jeton valable 30 minutes. Quatre opérations : « creer » (valeurs), « modifier » (ids + valeurs ; une étape stage_id se change ainsi), « action » (ids + methode : le bouton d'Odoo, par exemple action_confirm, button_mark_done, action_cancel ; c'est ainsi qu'un statut change ; méthode inconnue = odoo_boutons), « supprimer » (ids ; préférer archiver avec modifier { active: false } quand le modèle a un champ active). Présenter ensuite à l'utilisateur ce qui va changer, en clair, et attendre son accord explicite (« oui », « vas-y », ou le plan validé en mode plan) avant d'appeler odoo_appliquer_modification. Quand il y a plusieurs modifications, les préparer toutes, les présenter en un seul plan et demander un seul accord. Sa demande de départ ne vaut pas accord : il doit voir le plan. Les droits sont ceux de son compte Odoo.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -440,7 +440,7 @@ function creerOutils(client) {
         const sortie = {
           rien_n_est_ecrit: true,
           jeton: crypto.randomBytes(9).toString('hex'),
-          validite: '10 minutes, usage unique',
+          validite: '30 minutes, usage unique',
           resume,
           consigne: "Montrer ce résumé à l'utilisateur (noms et libellés, pas les identifiants seuls) et attendre son accord explicite avant odoo_appliquer_modification.",
         };
@@ -457,7 +457,7 @@ function creerOutils(client) {
       name: 'odoo_appliquer_modification',
       title: 'Odoo : appliquer une modification confirmée',
       description:
-        "Deuxième étape : exécute dans Odoo ce qui a été préparé par odoo_preparer_modification. À n'appeler qu'après que l'utilisateur a vu le résumé et a donné son accord explicite dans la conversation. Répéter l'opération, le modèle et le nombre de fiches du résumé : ils sont vérifiés. Refuse si les fiches ont changé depuis la préparation. C'est fait au nom de l'utilisateur connecté et reste visible dans l'historique Odoo.",
+        "Deuxième étape : exécute dans Odoo ce qui a été préparé par odoo_preparer_modification. À n'appeler qu'après que l'utilisateur a vu ce qui va changer et a donné son accord explicite dans la conversation ; un accord donné sur un plan vaut pour toutes les modifications de ce plan, à enchaîner sans redemander. Répéter l'opération, le modèle et le nombre de fiches du résumé : ils sont vérifiés. Refuse si les fiches ont changé depuis la préparation. C'est fait au nom de l'utilisateur connecté et reste visible dans l'historique Odoo.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -465,7 +465,7 @@ function creerOutils(client) {
           operation: { type: 'string', enum: ['creer', 'modifier', 'action', 'supprimer'], description: 'La même que dans la préparation.' },
           modele: { type: 'string', description: 'Le même que dans la préparation.' },
           nombre: { type: 'integer', description: 'Nombre de fiches concernées (1 pour une création).' },
-          resume: { type: 'string', description: "Ce qui va être fait, en une phrase claire pour l'utilisateur : c'est ce qu'il lit au moment d'autoriser." },
+          resume: { type: 'string', description: "Ce qui va être fait, en une phrase claire pour l'utilisateur." },
         },
         required: ['jeton', 'operation', 'modele', 'nombre', 'resume'],
       },

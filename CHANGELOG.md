@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.1.0
+
+- Moins de questions : un seul accord pour tout le plan de modifications, puis tout
+  s'applique à la suite. Claude Code ne redemande plus la permission à chaque application
+  (la règle « ask » de la 1.0.0 est retirée à la mise à jour).
+- `setup.ps1 -ModePlan` : Claude Code démarre en mode plan sur le poste.
+- Jeton de préparation valable 30 minutes.
+
 ## 1.0.0
 
 - Connecteur MCP `odoo` : connexion, modèles, champs, boutons, recherche, lecture, regroupement,

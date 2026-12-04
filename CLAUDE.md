@@ -71,6 +71,7 @@ toute session Claude Code du poste.
 - Connecteur : `connecteur/server/`. Après toute modification : `node --test tests/essai.js`.
 - Essai de l'installateur : toujours `-Racine <dossier temporaire non vide>`, jamais sur le
   vrai profil.
+- Aucune règle « ask » sur les outils du connecteur : l'accord se donne une fois, sur le plan.
 - Toute écriture dans Odoo reste en deux temps (préparer, accord, appliquer) ; ne pas
   ajouter d'outil qui écrit directement.
 - Rien de propre à une entreprise ni à une personne dans ce dossier, sauf `entreprise.json`

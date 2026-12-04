@@ -11,8 +11,9 @@
      n'existe pas. Elle n'est jamais écrasée. La clé API n'est jamais passée en paramètre :
      elle est demandée en saisie masquée, ou saisie par l'utilisateur dans le fichier.
   5. Inscrit le serveur MCP « odoo » dans Claude Code (portée utilisateur, .claude.json).
-  6. Pose les permissions : lecture sans question, modification toujours demandée, fichier
-     de configuration illisible par Claude.
+  6. Pose les permissions : outils du connecteur sans question (l'accord sur une modification
+     se donne une fois, sur le plan présenté dans la conversation), fichier de configuration
+     illisible par Claude.
   7. Teste la connexion à Odoo.
   Relançable : ne refait que ce qui manque.
   Un fichier entreprise.json à côté de ce script (adresse, base, et au besoin modifications,
@@ -34,6 +35,9 @@
   utiliser quand Claude pilote l'installation : il ne voit jamais la clé.
 .PARAMETER LectureSeule
   Nouvelle configuration sans droit de modification.
+.PARAMETER ModePlan
+  Claude Code démarre en mode plan sur ce poste : il propose son plan, l'utilisateur le
+  valide, puis tout s'enchaîne sans autre question.
 .PARAMETER SansMcp
   Ne pas toucher à l'enregistrement MCP ni aux permissions de Claude Code.
 .PARAMETER Racine
@@ -53,6 +57,7 @@ param(
     [string]$Identifiant,
     [switch]$SaisirCle,
     [switch]$LectureSeule,
+    [switch]$ModePlan,
     [switch]$SansMcp,
     [string]$Racine
 )
@@ -330,6 +335,7 @@ if ($node -and -not ($SansMcp -and -not $Racine)) {
     $outil = Join-Path $Source 'outils\reglages.js'
     $argsR = @($outil, '--fichier', $Reglages)
     if ($Verifier) { $argsR += '--verifier' }
+    if ($ModePlan) { $argsR += '--mode-plan' }
     $sortie = (& $node @argsR) -join ' ; '
     switch ($LASTEXITCODE) {
         0 { Note 'permissions' 'ok' "$sortie ($Reglages)" }
